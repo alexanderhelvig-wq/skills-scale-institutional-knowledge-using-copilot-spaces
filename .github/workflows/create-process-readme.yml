@@ -1,0 +1,62 @@
+name: Add OctoAcme PM Overview README
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_body:
+        description: 'Body for the pull request'
+        required: false
+      reviewer:
+        description: 'GitHub username to review the PR'
+        required: false
+
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Create/update docs/README.md
+        run: |
+          mkdir -p docs
+          cat <<'EOF' > docs/README.md
+# OctoAcme Project Management Overview
+
+OctoAcme employs a structured, lifecycle-based approach to project management, beginning with project initiation and moving through planning, execution, release, and continuous improvement. Each project starts with a Project One-pager that defines the business problem, goals, success metrics, stakeholders, timelines, and key risks. This ensures stakeholder alignment and clear criteria for progression at every phase.
+
+The OctoAcme team works cross-functionally, anchored by well-defined roles: Project Managers coordinate delivery, schedules, and risks; Product Managers own the product vision and outcome metrics; Developers implement and test features; QA/Testing validates quality and acceptance; and Stakeholders guide requirements and approvals. Collaboration is enabled by regular standups, planning sessions, demos, stakeholder updates, and visible project boards that standardize status tracking from backlog to done.
+
+Communication is proactive and structured, with escalation paths for project blockers and regular updates to keep all parties aligned. Risks are tracked in a living register and reviewed at weekly syncs, ensuring transparent mitigation and rapid escalation if needed. All code follows a rigorous PR, testing, and review workflow, integrating automated and manual QA, security scanning, and a focus on clear, testable increments.
+
+Continuous improvement is at the heart of OctoAcme's culture, with retrospectives after every milestone or incident. Action items and lessons learned are tracked and incorporated into delivery processes, supporting psychological safety, efficiency, and the ongoing delivery of high-quality, customer-focused outcomes.
+EOF
+
+      - name: Set up Git config
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Create PR branch
+        run: |
+          git checkout -b add-octoacme-readme
+          git add docs/README.md
+          git commit -m "Add OctoAcme project management overview to docs/README.md" || echo "No changes to commit"
+          git push origin add-octoacme-readme --force
+
+      - name: Create Pull Request
+        id: cpr
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "Add OctoAcme project management overview to docs/README.md"
+          branch: add-octoacme-readme
+          title: "docs: add OctoAcme project management overview"
+          body: |
+            This PR adds a summary of OctoAcme's project management processes to docs/README.md.
+
+            Linked to #2.
+
+            @alexanderhelvig-wq, please review.
+
+          reviewers: alexanderhelvig-wq
